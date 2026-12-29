@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -556,7 +555,7 @@
       }
     };
 
-    // 10 أكواد خصم + كود الهدية PROFESSOR
+    // أكثر من 10 كوبونات متنوعة: خصومات نسبية، هدايا مجانية، وطلب مجاني
     const PROMO_CODES = {
       AB7: { type: 'percent', value: 10, desc: 'خصم 10% خاص بمتابعي قناة AB7' },
       PROFESSOR15: { type: 'percent', value: 15, desc: 'خصم 15% كود البروفيسور' },
@@ -568,11 +567,45 @@
       DOJO10: { type: 'percent', value: 10, desc: 'خصم 10% كود الدوجو' },
       V4POWER15: { type: 'percent', value: 15, desc: 'خصم 15% كود قوة V4' },
       AB7VIP30: { type: 'percent', value: 30, desc: 'خصم 30% VIP' },
-      PROFESSOR: { type: 'gift', value: 0, desc: '🎁 تم تفعيل هدية كود PROFESSOR المجانية مع طلبك' }
+      MEGA35: { type: 'percent', value: 35, desc: 'خصم 35% خاص بالطلبات الكبيرة' },
+      PROFESSOR: { type: 'gift', value: 0, desc: '🎁 هدية مجانية مرفقة مع الطلب (كود PROFESSOR)' },
+      GIFTRAID: { type: 'gift', value: 0, desc: '🎁 هدية رايد مجاني إضافي مع طلبك' },
+      FREEFRAG: { type: 'free_order', maxPrice: 20, desc: '🎟️ طلب مجاني للخدمات بقيمة 20M أو أقل (مثل رايد فراغمنت)' },
+      FREELVL100: { type: 'free_order', maxPrice: 30, desc: '🎟️ طلب مجاني للخدمات بقيمة 30M أو أقل (مثل تلفيل 100 لفل)' }
     };
 
     let cart = [];
     let appliedPromo = null;
+    const USED_COUPONS_STORAGE_KEY = 'ab7_used_coupons_v1';
+
+    function getUsedCoupons() {
+      try {
+        const raw = localStorage.getItem(USED_COUPONS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.map(c => String(c).toUpperCase()) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function markCouponAsUsed(code) {
+      if (!code) return;
+      const normalized = String(code).toUpperCase();
+      const current = getUsedCoupons();
+      if (!current.includes(normalized)) {
+        current.push(normalized);
+        try {
+          localStorage.setItem(USED_COUPONS_STORAGE_KEY, JSON.stringify(current));
+        } catch (e) {
+          // تجاهل أخطاء التخزين في حال وضع التصفح الخاص
+        }
+      }
+    }
+
+    function isCouponUsed(code) {
+      if (!code) return false;
+      return getUsedCoupons().includes(String(code).toUpperCase());
+    }
 
     // تنسيق القيم (وحدة الأساس هنا مليون M: مثلاً 0.005 = 5K، 6420 = 6.42B)
     function formatPoints(val) {
@@ -616,7 +649,7 @@
         const piece = document.createElement('div');
         piece.className = 'confetti-piece';
         piece.style.left = Math.random() * 100 + 'vw';
-        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.backgroundColor = colors[i % colors.length];
         piece.style.animationDuration = (Math.random() * 2 + 2.2) + 's';
         document.body.appendChild(piece);
         setTimeout(() => piece.remove(), 4500);
@@ -761,9 +794,13 @@
         appliedPromo = null;
         feedback.textContent = '❌ الكود غير صحيح أو غير متوفر.';
         feedback.className = 'text-xs mt-2 text-rose-400 font-bold min-h-[1rem]';
+      } else if (isCouponUsed(code)) {
+        appliedPromo = null;
+        feedback.textContent = `🚫 الكود (${code}) تم استخدامه مسبقاً بعد إرسال طلب سابق ولا يمكن استخدامه مرة أخرى.`;
+        feedback.className = 'text-xs mt-2 text-rose-400 font-bold min-h-[1rem]';
       } else {
         appliedPromo = { code, ...PROMO_CODES[code] };
-        feedback.textContent = `✅ تم تطبيق الكود (${code}): ${appliedPromo.desc}`;
+        feedback.textContent = `✅ تم تطبيق الكود (${code}): ${appliedPromo.desc} (يُستهلك مرة واحدة عند إرسال الطلب)`;
         feedback.className = 'text-xs mt-2 text-emerald-400 font-bold min-h-[1rem]';
       }
       updateCartUI();
@@ -772,9 +809,21 @@
     function calculateTotals() {
       const rawStoreTotal = cart.reduce((sum, item) => sum + item.price, 0);
       let discountAmount = 0;
-      if (appliedPromo && appliedPromo.type === 'percent') {
-        discountAmount = Math.round(rawStoreTotal * (appliedPromo.value / 100));
+
+      if (appliedPromo && rawStoreTotal > 0) {
+        if (appliedPromo.type === 'percent') {
+          discountAmount = Math.round(rawStoreTotal * (appliedPromo.value / 100));
+        } else if (appliedPromo.type === 'free_order') {
+          // يشمل الطلب المجاني إذا كان مجموع السلة ضمن الحد المسموح للكود
+          const eligibleTotal = cart
+            .filter(item => item.type === 'service' && item.price <= appliedPromo.maxPrice)
+            .reduce((sum, item) => sum + item.price, 0);
+          if (eligibleTotal > 0 && rawStoreTotal <= appliedPromo.maxPrice) {
+            discountAmount = rawStoreTotal;
+          }
+        }
       }
+
       const finalStoreTotal = Math.max(0, rawStoreTotal - discountAmount);
       const offerTotal = getEnteredFruits().reduce((sum, item) => sum + item.value, 0);
       const diff = offerTotal - finalStoreTotal;
@@ -821,6 +870,12 @@
       if (appliedPromo && appliedPromo.type === 'percent' && discountAmount > 0) {
         discountNote.textContent = `قبل الخصم: ${formatPoints(rawStoreTotal)} (خصم ${formatPoints(discountAmount)})`;
         discountNote.classList.remove('hidden');
+      } else if (appliedPromo && appliedPromo.type === 'free_order' && discountAmount > 0) {
+        discountNote.textContent = `🎟️ تم تفعيل الطلب المجاني (خصم ${formatPoints(discountAmount)})`;
+        discountNote.classList.remove('hidden');
+      } else if (appliedPromo && appliedPromo.type === 'free_order' && discountAmount === 0) {
+        discountNote.textContent = `⚠️ الكود مخصص للخدمات حتى ${formatPoints(appliedPromo.maxPrice)}`;
+        discountNote.classList.remove('hidden');
       } else if (appliedPromo && appliedPromo.type === 'gift') {
         discountNote.textContent = `🎁 هدية مرفقة بكود ${appliedPromo.code}`;
         discountNote.classList.remove('hidden');
@@ -863,6 +918,12 @@
         alertEl.textContent = 'السلة فارغة! أضف حساباً أو خدمة أولاً.';
         return;
       }
+      if (appliedPromo && isCouponUsed(appliedPromo.code)) {
+        appliedPromo = null;
+        updateCartUI();
+        alertEl.textContent = 'هذا الكوبون مستخدم مسبقاً ولا يمكن إرسال الطلب به مرة أخرى.';
+        return;
+      }
       if (diff < 0) {
         alertEl.textContent = 'قيمة أغراضك أقل من سعر الطلب بعد الخصم! لا يمكن الإرسال.';
         return;
@@ -883,6 +944,7 @@
         : 'لا يوجد';
       const promoLine = appliedPromo ? `\nكود مطبق: ${appliedPromo.code} (${appliedPromo.desc})` : '';
       const passLine = hasService ? `\nكلمة المرور للخدمة: ${password}` : '';
+      const consumedCode = appliedPromo ? appliedPromo.code : null;
 
       const msg = [
         'مرحباً متجر عبدالله بروفيسور AB7',
@@ -901,6 +963,17 @@
         '',
         `يوزر روبلوكس: ${username}${passLine}`
       ].join('\n');
+
+      // بمجرد إرسال الطلب للواتساب يُسجّل الكوبون كمستهلك ويُزال من الجلسة الحالية
+      if (consumedCode) {
+        markCouponAsUsed(consumedCode);
+        appliedPromo = null;
+        document.getElementById('promo-input').value = '';
+        const feedback = document.getElementById('promo-feedback');
+        feedback.textContent = `🔒 تم استهلاك الكود (${consumedCode}) بعد إرسال الطلب وأصبح غير صالح للاستخدام مرة أخرى.`;
+        feedback.className = 'text-xs mt-2 text-amber-300 font-bold min-h-[1rem]';
+        updateCartUI();
+      }
 
       openOriginalWhatsApp(msg);
     }
@@ -933,4 +1006,3 @@
   </script>
 </body>
 </html>
-
