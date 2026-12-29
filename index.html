@@ -1,82 +1,936 @@
-
+```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="شوب العادي والميراج في بلوكس فروت - عبدالله بروفيسور">
-<title>شوب العادي والميراج في بلوكس | عبدالله بروفيسور</title>
-<style>
-*{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Tahoma,Arial,sans-serif;
-  background:linear-gradient(135deg,#080d1c,#18294b);
-  color:white;
-  text-align:center;
-}
-header{padding:35px 15px}
-h1{color:#ffd45c;font-size:29px}
-header p{color:#c4d0e8}
-main{max-width:850px;margin:auto;padding:12px}
-.card{
-  background:#17243b;
-  border:1px solid #34496c;
-  border-radius:18px;
-  padding:20px;
-  margin:18px 0;
-}
-h2{color:#ffd45c}
-p{line-height:1.8}
-a{
-  display:inline-block;
-  background:#ffd45c;
-  color:#171717;
-  padding:13px 20px;
-  border-radius:12px;
-  text-decoration:none;
-  font-weight:bold;
-  margin:8px;
-}
-iframe{
-  width:100%;
-  height:650px;
-  border:0;
-  border-radius:12px;
-  background:white;
-}
-footer{padding:25px;color:#aab8d0}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متجر عبدالله بروفيسور AB7 | Blox Fruits</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1d173d 0%, #0b0d17 55%, #06070e 100%);
+      color: #f3f4f6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* أنوار ولمبات خلفية مستمرة تصعد وتنزل بهدوء */
+    #ambient-lights {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .ambient-bulb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(2px);
+      opacity: 0.45;
+      animation: floatUpDown linear infinite;
+    }
+
+    @keyframes floatUpDown {
+      0% {
+        transform: translateY(105vh) scale(0.82);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.62;
+      }
+      50% {
+        transform: translateY(45vh) scale(1.12);
+        opacity: 0.45;
+      }
+      85% {
+        opacity: 0.56;
+      }
+      100% {
+        transform: translateY(-10vh) scale(0.9);
+        opacity: 0;
+      }
+    }
+
+    /* نافذة احتفالية الافتتاح */
+    #opening-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 7, 15, 0.9);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+
+    #opening-overlay.hidden-overlay {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: -20px;
+      width: 10px;
+      height: 18px;
+      border-radius: 3px;
+      z-index: 105;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-20px) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    .glass-card {
+      background: rgba(17, 24, 39, 0.82);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      backdrop-filter: blur(12px);
+    }
+
+    .glass-card:hover {
+      border-color: rgba(167, 139, 250, 0.55);
+    }
+
+    /* زر السلة العائم الدائري الثابت على يسار الشاشة */
+    .floating-cart-circle {
+      position: fixed;
+      left: 1.25rem;
+      bottom: 1.5rem;
+      width: 4rem;
+      height: 4rem;
+      border-radius: 9999px;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #7c3aed, #4f46e5, #d97706);
+      box-shadow: 0 12px 30px rgba(124, 58, 237, 0.48), 0 0 0 2px rgba(255, 255, 255, 0.14);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .floating-cart-circle:hover {
+      transform: scale(1.08);
+      box-shadow: 0 16px 36px rgba(139, 92, 246, 0.65), 0 0 0 3px rgba(251, 191, 36, 0.35);
+    }
+
+    .floating-cart-circle:active {
+      transform: scale(0.96);
+    }
+  </style>
 </head>
-<body>
+<body class="relative">
+  <!-- أنوار ولمبات خلفية مستمرة -->
+  <div id="ambient-lights" aria-hidden="true"></div>
 
-<header>
-<h1>🍈 شوب العادي والميراج في بلوكس</h1>
-<p>🔥 عبدالله بروفيسور 🔥</p>
-</header>
+  <!-- زر سلة عائم دائري على يسار الشاشة ينقل مباشرة إلى قسم السلة -->
+  <a
+    href="#cart-section"
+    aria-label="الانتقال إلى السلة"
+    title="الانتقال إلى السلة"
+    class="floating-cart-circle text-white select-none"
+  >
+    <span class="text-2xl leading-none">🛒</span>
+    <span
+      id="floating-cart-badge"
+      class="absolute -top-1 -right-1 min-w-[1.5rem] h-6 px-1.5 rounded-full bg-amber-400 text-gray-950 text-xs font-black flex items-center justify-center shadow-md border border-gray-900"
+    >
+      0
+    </span>
+  </a>
 
-<main>
-<div class="card">
-<h2>🛒 مخزون الفواكه</h2>
-<p>تابع مخزون بلوكس فروت العادي ومخزون الميراج من مكان واحد.</p>
-<a href="https://blox-fruitswiki.com/wiki/stock/" target="_blank">
-افتح المخزون المباشر
-</a>
-</div>
+  <!-- نافذة احتفالية الافتتاح -->
+  <div id="opening-overlay" role="dialog" aria-modal="true" aria-labelledby="opening-title">
+    <div class="text-center px-6 py-10 rounded-3xl glass-card max-w-lg w-full mx-4 shadow-2xl border-2 border-purple-500/60">
+      <div class="text-5xl mb-4 animate-bounce">🎉✨🚀</div>
+      <h2 id="opening-title" class="text-4xl md:text-5xl font-black bg-gradient-to-l from-amber-300 via-pink-400 to-purple-400 bg-clip-text text-transparent mb-3">
+        تم الافتتاح
+      </h2>
+      <p class="text-gray-200 text-lg font-semibold mb-6">
+        أهلاً بك في <span class="text-purple-300 font-bold">متجر عبدالله بروفيسور AB7</span> لبيع حسابات وخدمات Blox Fruits
+      </p>
+      <button
+        type="button"
+        onclick="closeOpeningCelebration()"
+        class="px-8 py-3 rounded-2xl bg-gradient-to-l from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold shadow-lg transition transform hover:scale-105"
+      >
+        دخول المتجر
+      </button>
+    </div>
+  </div>
 
-<div class="card">
-<h2>🍏 الشوب العادي والميراج</h2>
-<iframe
-src="https://blox-fruitswiki.com/wiki/stock/"
-title="مخزون بلوكس فروت">
-</iframe>
-<p>إذا لم يظهر المخزون داخل الصفحة، اضغط زر فتح المخزون المباشر.</p>
-</div>
-</main>
+  <!-- المحتوى الرئيسي للمتجر -->
+  <div class="relative z-10 max-w-7xl mx-auto px-4 py-6">
+    <!-- الهيدر العلوي -->
+    <header class="glass-card rounded-3xl p-5 mb-8 flex flex-wrap items-center justify-between gap-4 shadow-xl">
+      <div class="flex items-center gap-4">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-600 to-amber-500 flex items-center justify-center text-2xl font-black text-white shadow-lg shrink-0">
+          AB7
+        </div>
+        <div>
+          <h1 class="text-2xl md:text-3xl font-black text-white">متجر عبدالله بروفيسور AB7</h1>
+          <p class="text-sm text-purple-300">حسابات وخدمات Blox Fruits بأفضل الأسعار والضمان</p>
+        </div>
+      </div>
 
-<footer>
-صنع بواسطة عبدالله بروفيسور ❤️
-</footer>
+      <div class="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onclick="playOpeningCelebration()"
+          class="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 font-bold text-sm transition"
+        >
+          🎉 إعادة الافتتاح
+        </button>
+        <a
+          href="#cart-section"
+          class="px-5 py-2.5 rounded-xl bg-gradient-to-l from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg flex items-center gap-2 transition"
+        >
+          <span>🛒 السلة</span>
+          <span id="cart-count-badge" class="bg-white/20 px-2 py-0.5 rounded-full text-xs">0</span>
+        </a>
+      </div>
+    </header>
 
+    <!-- شريط التنقل السريع -->
+    <nav class="flex flex-wrap gap-3 mb-8" aria-label="أقسام المتجر">
+      <a href="#accounts-section" class="px-5 py-2 rounded-xl glass-card text-sm font-bold text-purple-200 hover:text-white transition">
+        🎮 الحسابات (6)
+      </a>
+      <a href="#services-section" class="px-5 py-2 rounded-xl glass-card text-sm font-bold text-emerald-200 hover:text-white transition">
+        ⚔️ الخدمات (10)
+      </a>
+      <a href="#cart-section" class="px-5 py-2 rounded-xl glass-card text-sm font-bold text-amber-200 hover:text-white transition">
+        🛒 السلة وحساب الفرق
+      </a>
+      <a href="#support-section" class="px-5 py-2 rounded-xl glass-card text-sm font-bold text-rose-200 hover:text-white transition">
+        💬 الشكاوى والاقتراحات
+      </a>
+    </nav>
+
+    <!-- قسم الحسابات (6 حسابات) -->
+    <section id="accounts-section" class="mb-12">
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="text-2xl font-black text-white flex items-center gap-2">
+          <span>🎮</span> الحسابات المتوفرة
+          <span class="text-sm font-bold bg-purple-600/30 text-purple-200 px-3 py-1 rounded-full">6 حسابات</span>
+        </h2>
+      </div>
+      <div id="accounts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- قسم الخدمات (10 خدمات) -->
+    <section id="services-section" class="mb-12">
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="text-2xl font-black text-white flex items-center gap-2">
+          <span>⚔️</span> الخدمات المتوفرة
+          <span class="text-sm font-bold bg-emerald-600/30 text-emerald-200 px-3 py-1 rounded-full">10 خدمات</span>
+        </h2>
+      </div>
+      <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- قسم السلة وحاسبة التقييم -->
+    <section id="cart-section" class="glass-card rounded-3xl p-6 mb-12 shadow-2xl border border-purple-500/40">
+      <h2 class="text-2xl font-black text-white mb-6 flex items-center gap-2">
+        <span>🛒</span> سلة الطلب وحاسبة التقييم
+      </h2>
+
+      <!-- العناصر المختارة من المتجر -->
+      <div class="mb-6">
+        <h3 class="text-lg font-bold text-purple-300 mb-3">الطلبات المختارة من المتجر</h3>
+        <div id="cart-items-list" class="space-y-3"></div>
+      </div>
+
+      <!-- 4 خانات لاختيار فواكه وعناصر العميل -->
+      <div class="mb-6">
+        <h3 class="text-lg font-bold text-amber-300 mb-2">أغراضك المعروضة مقابل الطلب (4 خانات اختيار)</h3>
+        <p class="text-xs text-gray-400 mb-4">القيم تقديرية مستندة إلى مرجع Blox Fruits Values — اختر النوع ثم العنصر:</p>
+        <div id="fruit-slots-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+
+      <!-- كود الخصم وكود الهدية -->
+      <div class="mb-6 p-4 rounded-2xl bg-gray-900/75 border border-gray-800">
+        <label for="promo-input" class="block text-sm font-bold text-indigo-300 mb-2">
+          🎟️ كود الخصم أو كود الهدية (لا يُفعّل إلا عند الضغط على زر «تطبيق»)
+        </label>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input
+            id="promo-input"
+            type="text"
+            oninput="handlePromoInputChange()"
+            placeholder="أدخل الكود هنا"
+            class="flex-1 px-4 py-2.5 rounded-xl bg-gray-950 border border-gray-700 text-white focus:outline-none focus:border-purple-500"
+          />
+          <button
+            type="button"
+            onclick="applyPromoCode()"
+            class="px-6 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold transition"
+          >
+            تطبيق
+          </button>
+        </div>
+        <p id="promo-feedback" class="text-xs mt-2 text-gray-400 min-h-[1rem]"></p>
+      </div>
+
+      <!-- عرض الإجماليات والمقارنة -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="p-4 rounded-2xl bg-gray-900/80 border border-gray-700">
+          <div class="text-xs text-gray-400 mb-1">مجموع أغراضك المعروضة</div>
+          <div id="total-offer-display" class="text-2xl font-black text-amber-300">0M</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-gray-900/80 border border-gray-700">
+          <div class="text-xs text-gray-400 mb-1">سعر المطلوب من المتجر (بعد الخصم)</div>
+          <div id="total-store-display" class="text-2xl font-black text-purple-300">0M</div>
+          <div id="discount-note-display" class="text-xs text-emerald-400 mt-1 hidden"></div>
+        </div>
+        <div class="p-4 rounded-2xl bg-gray-900/80 border border-gray-700">
+          <div class="text-xs text-gray-400 mb-1">الفرق وحالة الطلب</div>
+          <div id="diff-status-display" class="text-lg font-black text-gray-300">اختر طلباً أولاً</div>
+        </div>
+      </div>
+
+      <!-- بيانات المستخدم -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div>
+          <label for="roblox-username" class="block text-sm font-bold text-gray-200 mb-2">اسم المستخدم في روبلوكس *</label>
+          <input
+            id="roblox-username"
+            type="text"
+            placeholder="أدخل اليوزر هنا"
+            class="w-full px-4 py-2.5 rounded-xl bg-gray-950 border border-gray-700 text-white focus:outline-none focus:border-purple-500"
+          />
+        </div>
+        <div id="password-field-wrapper" class="hidden">
+          <label for="roblox-password" class="block text-sm font-bold text-rose-300 mb-2">كلمة مرور الحساب (مطلوبة لتنفيذ الخدمات)</label>
+          <input
+            id="roblox-password"
+            type="password"
+            placeholder="أدخل كلمة المرور للخدمة"
+            class="w-full px-4 py-2.5 rounded-xl bg-gray-950 border border-rose-500/40 text-white focus:outline-none focus:border-rose-400"
+          />
+        </div>
+      </div>
+
+      <p id="cart-alert-msg" class="text-sm font-bold text-rose-400 mb-3 min-h-[1.25rem]" role="alert"></p>
+
+      <button
+        id="submit-order-btn"
+        type="button"
+        onclick="submitOrderToWhatsApp()"
+        class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-lg shadow-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        إرسال الطلب عبر واتساب 📲
+      </button>
+    </section>
+
+    <!-- قسم الشكاوى والاقتراحات -->
+    <section id="support-section" class="glass-card rounded-3xl p-6 mb-10 shadow-xl">
+      <h2 class="text-2xl font-black text-white mb-2">💬 الشكاوى والاقتراحات</h2>
+      <p class="text-sm text-gray-400 mb-4">عندك شكوى أو اقتراح أو استفسار؟ أرسله مباشرة إلى الواتساب (0556841744)</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <select id="support-type" class="px-4 py-2.5 rounded-xl bg-gray-950 border border-gray-700 text-white focus:outline-none focus:border-purple-500">
+          <option value="شكوى">شكوى</option>
+          <option value="اقتراح">اقتراح</option>
+          <option value="استفسار">استفسار</option>
+        </select>
+        <input
+          id="support-name"
+          type="text"
+          placeholder="اسمك (اختياري)"
+          class="px-4 py-2.5 rounded-xl bg-gray-950 border border-gray-700 text-white focus:outline-none focus:border-purple-500"
+        />
+      </div>
+      <textarea
+        id="support-message"
+        rows="3"
+        placeholder="اكتب رسالتك هنا..."
+        class="w-full px-4 py-3 rounded-xl bg-gray-950 border border-gray-700 text-white focus:outline-none focus:border-purple-500 mb-3"
+      ></textarea>
+      <p id="support-alert-msg" class="text-sm font-bold text-rose-400 mb-3 min-h-[1.25rem]" role="alert"></p>
+      <button
+        type="button"
+        onclick="sendSupportWhatsApp()"
+        class="px-8 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition"
+      >
+        إرسال إلى واتساب
+      </button>
+    </section>
+
+    <footer class="text-center text-xs text-gray-500 py-4">
+      © 2026 متجر عبدالله بروفيسور AB7 — جميع الحقوق محفوظة
+    </footer>
+  </div>
+
+  <script>
+    const WHATSAPP_NUMBER = '966556841744';
+
+    // فتح الواتساب الأصلي مباشرة من تفاعل المستخدم عبر wa.me
+    function openOriginalWhatsApp(text) {
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+      const openedWin = window.open(url, '_blank', 'noopener');
+      if (!openedWin) {
+        window.location.href = url;
+      }
+    }
+
+    // الحسابات المتوفرة (6 حسابات)
+    const ACCOUNTS = [
+      { id: 'acc-3000', name: 'حساب لفل 3000', price: 500, type: 'account', badge: 'أقوى حساب', desc: 'لفل ماكس 3000 جاهز للعب والمقايضة.' },
+      { id: 'acc-2800', name: 'حساب لفل 2800 (وشاح كاتاكوري)', price: 400, type: 'account', badge: 'نادر', desc: 'لفل 2800 ويحتوي على وشاح كاتاكوري.' },
+      { id: 'acc-1500', name: 'حساب لفل 1500', price: 200, type: 'account', badge: 'متوسط', desc: 'لفل 1500 جاهز للعالم الثالث.' },
+      { id: 'acc-1000', name: 'حساب لفل 1000', price: 130, type: 'account', badge: 'مناسب', desc: 'لفل 1000 بداية قوية في العالم الثاني.' },
+      { id: 'acc-700', name: 'حساب لفل 700', price: 100, type: 'account', badge: 'مميز', desc: 'لفل 700 مفتوح له العالم الثاني.' },
+      { id: 'acc-50', name: 'حساب لفل 50', price: 30, type: 'account', badge: 'اقتصادي', desc: 'حساب لفل 50 بسعر خفيف.' }
+    ];
+
+    // الخدمات المتوفرة (10 خدمات)
+    const SERVICES = [
+      { id: 'srv-dojo-all', name: 'أحزمة الدوجو كلهم', price: 300, type: 'service', badge: 'باقة كاملة', desc: 'تجميع جميع أحزمة الدوجو كاملة لحسابك.' },
+      { id: 'srv-dojo-one', name: 'حزام دوجو واحد', price: 50, type: 'service', badge: 'سريع', desc: 'الحصول على حزام دوجو واحد من اختيارك.' },
+      { id: 'srv-katakuri-scarf', name: 'وشاح كاتاكوري', price: 60, type: 'service', badge: 'مطلوب', desc: 'نجيب لك وشاح كاتاكوري الأسطوري.' },
+      { id: 'srv-guitar', name: 'نجيب لك القيتار (سول قيتار)', price: 100, type: 'service', badge: 'شرط لفل 2300', desc: 'شرط أساسي: أن يكون لفل حسابك 2300 أو أعلى.' },
+      { id: 'srv-raid-frag', name: 'رايد واحد فراغمنت', price: 20, type: 'service', badge: 'اقتصادي', desc: 'تنفيذ رايد واحد لجمع الفراغمنت.' },
+      { id: 'srv-bounty-100k', name: '100 ألف بونتي أو هونتي', price: 60, type: 'service', badge: 'مضمون', desc: 'رفع 100,000 بونتي أو هونر لحسابك.' },
+      { id: 'srv-hammer', name: 'نجيب لك المطرقة لتصليح السفينة', price: 30, type: 'service', badge: 'مهمة', desc: 'الحصول على مطرقة تصليح السفينة بسرعة.' },
+      { id: 'srv-lvl-100', name: 'تلفيل 100 لفل', price: 30, type: 'service', badge: 'تلفيل', desc: 'تلفيل حسابك 100 لفل إضافية.' },
+      { id: 'srv-v4', name: 'فتح V4', price: 100, type: 'service', badge: 'V4', desc: 'إتمام فتح عرق V4 لحسابك.' },
+      { id: 'srv-rip-indra', name: 'لون من ألوان ريب إندرا', price: 20, type: 'service', badge: 'هاكي', desc: 'فتح لون من ألوان ريب إندرا.' }
+    ];
+
+    // فئات أغراض العميل (القيم بالألف K / المليون M / المليار B حسب مرجع Blox Fruits Values)
+    const FRUIT_CATEGORIES = {
+      normal: {
+        label: 'فاكهة عادية (Regular)',
+        items: [
+          { name: 'Dragon (West)', value: 3210 },
+          { name: 'Dragon (East)', value: 2640 },
+          { name: 'Kitsune', value: 510 },
+          { name: 'Magnet', value: 340 },
+          { name: 'Venom', value: 120 },
+          { name: 'Control', value: 90 },
+          { name: 'Tiger', value: 80 },
+          { name: 'Yeti', value: 70 },
+          { name: 'Gas', value: 60 },
+          { name: 'Dough', value: 30 },
+          { name: 'Lightning', value: 20 },
+          { name: 'T-Rex', value: 20 },
+          { name: 'Pain', value: 10 },
+          { name: 'Gravity', value: 10 },
+          { name: 'Mammoth', value: 10 },
+          { name: 'Spirit', value: 10 },
+          { name: 'Portal', value: 10 },
+          { name: 'Buddha', value: 10 },
+          { name: 'Shadow', value: 6.5 },
+          { name: 'Blizzard', value: 5 },
+          { name: 'Phoenix', value: 2.75 },
+          { name: 'Sound', value: 2.5 },
+          { name: 'Creation', value: 2 },
+          { name: 'Love', value: 1.5 },
+          { name: 'Spider', value: 1.5 },
+          { name: 'Magma', value: 1.15 },
+          { name: 'Diamond', value: 1 },
+          { name: 'Quake', value: 1 },
+          { name: 'Eagle', value: 0.8 },
+          { name: 'Ghost', value: 0.8 },
+          { name: 'Light', value: 0.8 },
+          { name: 'Rubber', value: 0.7 },
+          { name: 'Ice', value: 0.55 },
+          { name: 'Sand', value: 0.42 },
+          { name: 'Dark', value: 0.4 },
+          { name: 'Flame', value: 0.25 },
+          { name: 'Spike', value: 0.18 },
+          { name: 'Smoke', value: 0.1 },
+          { name: 'Bomb', value: 0.08 },
+          { name: 'Spring', value: 0.06 },
+          { name: 'Blade', value: 0.05 },
+          { name: 'Spin', value: 0.0075 },
+          { name: 'Rocket', value: 0.005 }
+        ]
+      },
+      perm: {
+        label: 'فاكهة دائمة (Permanent)',
+        items: [
+          { name: 'Perm Dragon (West / East)', value: 6420 },
+          { name: 'Perm Kitsune', value: 4770 },
+          { name: 'Perm Control', value: 4770 },
+          { name: 'Perm Magnet', value: 4050 },
+          { name: 'Perm Venom', value: 3500 },
+          { name: 'Perm Tiger', value: 3240 },
+          { name: 'Perm Yeti', value: 3240 },
+          { name: 'Perm Spirit', value: 2550 },
+          { name: 'Perm Gas', value: 2490 },
+          { name: 'Perm Phoenix', value: 2490 },
+          { name: 'Perm Dough', value: 2370 },
+          { name: 'Perm T-Rex', value: 2370 },
+          { name: 'Perm Lightning', value: 2040 },
+          { name: 'Perm Portal', value: 1890 },
+          { name: 'Perm Buddha', value: 1650 },
+          { name: 'Perm Creation', value: 1530 },
+          { name: 'Perm Magma', value: 1300 },
+          { name: 'Perm Light', value: 780 },
+          { name: 'Perm Ice', value: 450 },
+          { name: 'Perm Blade', value: 20 },
+          { name: 'Perm Rocket', value: 10 }
+        ]
+      },
+      gamepass: {
+        label: 'قيم باس (Gamepass)',
+        items: [
+          { name: 'Fruit Notifier', value: 2880 },
+          { name: 'Mythical Scrolls', value: 1200 },
+          { name: 'Dark Blade', value: 825 },
+          { name: 'Legendary Scrolls', value: 480 },
+          { name: '2x Mastery', value: 300 },
+          { name: '2x Money', value: 300 },
+          { name: '+1 Fruit Storage', value: 270 },
+          { name: '2x Boss Drops', value: 180 },
+          { name: 'Fast Boats', value: 180 }
+        ]
+      },
+      skin: {
+        label: 'ألوان فواكه / سكنات (Limited Skins)',
+        items: [
+          { name: 'Rabid Dog Blade', value: 27450 },
+          { name: 'Doghouse (Frame Break)', value: 13350 },
+          { name: 'Vibes (Frame Break)', value: 12810 },
+          { name: 'Frostbound Dragon (North)', value: 12630 },
+          { name: 'Galaxy Empyrean (Kitsune)', value: 11730 },
+          { name: 'Empyrean (Kitsune)', value: 9270 },
+          { name: 'Ember Dragon (West)', value: 8730 },
+          { name: 'Parrot Eagle', value: 7920 },
+          { name: 'Frosty (Frame Break)', value: 7380 },
+          { name: 'Meme-Meme', value: 7260 },
+          { name: 'Purple Lightning', value: 6630 },
+          { name: 'Super Spirit Pain', value: 3630 },
+          { name: 'Arcsteel Magnet', value: 3360 },
+          { name: 'Divine Portal', value: 2610 },
+          { name: 'Ravenous Venom', value: 2580 },
+          { name: 'Runic Fiend (Yeti)', value: 2580 },
+          { name: 'Red Lightning', value: 2250 },
+          { name: 'Dog Blade', value: 2100 },
+          { name: 'Snow Leopard Tiger', value: 1620 },
+          { name: 'Fiend (Yeti)', value: 1200 },
+          { name: 'Werewolf (Tiger)', value: 1200 },
+          { name: 'Celestial Pain', value: 1040 },
+          { name: 'Sadness Pain', value: 700 },
+          { name: 'Daydream Portal', value: 550 },
+          { name: 'Azura Bomb', value: 490 },
+          { name: 'Nuclear Bomb', value: 460 },
+          { name: 'Matrix Eagle', value: 450 },
+          { name: 'Starlight Gravity', value: 450 },
+          { name: 'Thermite Bomb', value: 420 },
+          { name: 'Frustration Pain', value: 370 },
+          { name: 'Green Lightning', value: 350 },
+          { name: 'Yellow Lightning', value: 320 },
+          { name: 'Hellfire (Gas)', value: 240 },
+          { name: 'Rose Quartz Diamond', value: 180 },
+          { name: 'Sundown Dark', value: 180 },
+          { name: 'Emerald Diamond', value: 140 },
+          { name: 'Moonstone Ice', value: 120 },
+          { name: 'Ruby Diamond', value: 100 },
+          { name: 'Torment Pain', value: 90 },
+          { name: 'Requiem Eagle', value: 50 },
+          { name: 'Glacier Eagle', value: 25 },
+          { name: 'Scarlet Ghost', value: 25 },
+          { name: 'Topaz Diamond', value: 15 }
+        ]
+      }
+    };
+
+    // 10 أكواد خصم + كود الهدية PROFESSOR
+    const PROMO_CODES = {
+      AB7: { type: 'percent', value: 10, desc: 'خصم 10% خاص بمتابعي قناة AB7' },
+      PROFESSOR15: { type: 'percent', value: 15, desc: 'خصم 15% كود البروفيسور' },
+      FIRST20: { type: 'percent', value: 20, desc: 'خصم 20% لأول طلب' },
+      BLOX10: { type: 'percent', value: 10, desc: 'خصم 10% بلوكس فروت' },
+      FRUIT15: { type: 'percent', value: 15, desc: 'خصم 15% على الفواكه والعروض' },
+      KITSUNE20: { type: 'percent', value: 20, desc: 'خصم 20% كود الكيتسوني' },
+      DRAGON25: { type: 'percent', value: 25, desc: 'خصم 25% كود الدراجون' },
+      DOJO10: { type: 'percent', value: 10, desc: 'خصم 10% كود الدوجو' },
+      V4POWER15: { type: 'percent', value: 15, desc: 'خصم 15% كود قوة V4' },
+      AB7VIP30: { type: 'percent', value: 30, desc: 'خصم 30% VIP' },
+      PROFESSOR: { type: 'gift', value: 0, desc: '🎁 تم تفعيل هدية كود PROFESSOR المجانية مع طلبك' }
+    };
+
+    let cart = [];
+    let appliedPromo = null;
+
+    // تنسيق القيم (وحدة الأساس هنا مليون M: مثلاً 0.005 = 5K، 6420 = 6.42B)
+    function formatPoints(val) {
+      if (val <= 0) return '0M';
+      if (val >= 1000) {
+        return Number((val / 1000).toFixed(3)).toString() + 'B';
+      }
+      if (val < 1) {
+        return Math.round(val * 1000) + 'K';
+      }
+      return Number(val.toFixed(2)).toString() + 'M';
+    }
+
+    // توليد الأنوار الخلفية المتحركة باستمرار
+    function createAmbientLights() {
+      const container = document.getElementById('ambient-lights');
+      if (!container) return;
+      container.innerHTML = '';
+      const colors = ['#a855f7', '#38bdf8', '#f59e0b', '#ec4899', '#10b981'];
+      for (let i = 0; i < 24; i++) {
+        const bulb = document.createElement('div');
+        bulb.className = 'ambient-bulb';
+        const size = Math.random() * 14 + 8;
+        bulb.style.width = size + 'px';
+        bulb.style.height = size + 'px';
+        bulb.style.left = Math.random() * 100 + 'vw';
+        bulb.style.background = colors[i % colors.length];
+        bulb.style.boxShadow = `0 0 ${size * 1.5}px ${colors[i % colors.length]}`;
+        bulb.style.animationDuration = (Math.random() * 12 + 10) + 's';
+        bulb.style.animationDelay = (-Math.random() * 15) + 's';
+        container.appendChild(bulb);
+      }
+    }
+
+    // تشغيل احتفالية الافتتاح مع القصاصات الملونة
+    function playOpeningCelebration() {
+      const overlay = document.getElementById('opening-overlay');
+      if (overlay) overlay.classList.remove('hidden-overlay');
+      const colors = ['#f59e0b', '#ec4899', '#8b5cf6', '#10b981', '#38bdf8', '#facc15'];
+      for (let i = 0; i < 45; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (Math.random() * 2 + 2.2) + 's';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4500);
+      }
+    }
+
+    function closeOpeningCelebration() {
+      const overlay = document.getElementById('opening-overlay');
+      if (overlay) overlay.classList.add('hidden-overlay');
+    }
+
+    // عرض الحسابات والخدمات
+    function renderCatalog() {
+      const accountsGrid = document.getElementById('accounts-grid');
+      accountsGrid.innerHTML = ACCOUNTS.map(item => `
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between shadow-lg transition hover:-translate-y-1">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-purple-600/30 text-purple-200">${item.badge}</span>
+              <span class="text-xl font-black text-amber-300">${formatPoints(item.price)}</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-white mb-2">${item.name}</h3>
+            <p class="text-sm text-gray-400 mb-5">${item.desc}</p>
+          </div>
+          <button type="button" onclick="addToCart('${item.id}')" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm transition">
+            إضافة للسلة +
+          </button>
+        </div>
+      `).join('');
+
+      const servicesGrid = document.getElementById('services-grid');
+      servicesGrid.innerHTML = SERVICES.map(item => `
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between shadow-lg transition hover:-translate-y-1 border-emerald-500/20">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-600/30 text-emerald-200">${item.badge}</span>
+              <span class="text-xl font-black text-amber-300">${formatPoints(item.price)}</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-white mb-2">${item.name}</h3>
+            <p class="text-sm text-gray-400 mb-5">${item.desc}</p>
+          </div>
+          <button type="button" onclick="addToCart('${item.id}')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">
+            إضافة الخدمة للسلة +
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // بناء 4 خانات لاختيار أغراض العميل
+    function renderFruitSlots() {
+      const grid = document.getElementById('fruit-slots-grid');
+      let html = '';
+      for (let i = 1; i <= 4; i++) {
+        html += `
+          <div class="p-4 rounded-2xl bg-gray-900/75 border border-gray-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-white">خانة ${i}</span>
+              <span id="fruit-val-${i}" class="text-xs font-black text-amber-300 bg-amber-500/10 px-2.5 py-1 rounded-full">0M</span>
+            </div>
+            <select id="fruit-cat-${i}" onchange="handleFruitCategoryChange(${i})" class="w-full px-3 py-2 rounded-xl bg-gray-950 border border-gray-700 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-400">
+              <option value="">-- اختر النوع --</option>
+              <option value="normal">فاكهة عادية</option>
+              <option value="perm">فاكهة دائمة (Perm)</option>
+              <option value="gamepass">قيم باس (Gamepass)</option>
+              <option value="skin">ألوان فواكه / سكن</option>
+            </select>
+            <select id="fruit-item-${i}" onchange="handleFruitItemChange(${i})" class="w-full px-3 py-2 rounded-xl bg-gray-950 border border-gray-700 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-400">
+              <option value="">-- اختر النوع أولاً --</option>
+            </select>
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    function handleFruitCategoryChange(slot) {
+      const cat = document.getElementById(`fruit-cat-${slot}`).value;
+      const itemSelect = document.getElementById(`fruit-item-${slot}`);
+      document.getElementById(`fruit-val-${slot}`).textContent = '0M';
+
+      if (!cat || !FRUIT_CATEGORIES[cat]) {
+        itemSelect.innerHTML = '<option value="">-- اختر النوع أولاً --</option>';
+        updateCartUI();
+        return;
+      }
+
+      const items = FRUIT_CATEGORIES[cat].items;
+      itemSelect.innerHTML = `<option value="">-- اختر العنصر (${items.length}) --</option>` +
+        items.map(it => `<option value="${it.value}" data-name="${it.name}">${it.name} (${formatPoints(it.value)})</option>`).join('');
+      updateCartUI();
+    }
+
+    function handleFruitItemChange(slot) {
+      const itemSelect = document.getElementById(`fruit-item-${slot}`);
+      const val = Number(itemSelect.value || 0);
+      document.getElementById(`fruit-val-${slot}`).textContent = formatPoints(val);
+      updateCartUI();
+    }
+
+    function getEnteredFruits() {
+      const result = [];
+      for (let i = 1; i <= 4; i++) {
+        const select = document.getElementById(`fruit-item-${i}`);
+        if (select && select.value) {
+          const opt = select.options[select.selectedIndex];
+          result.push({
+            name: opt.getAttribute('data-name') || opt.textContent,
+            value: Number(select.value)
+          });
+        }
+      }
+      return result;
+    }
+
+    function addToCart(id) {
+      const item = [...ACCOUNTS, ...SERVICES].find(x => x.id === id);
+      if (!item) return;
+      cart.push({ ...item, uid: Date.now() + Math.random() });
+      document.getElementById('cart-alert-msg').textContent = '';
+      updateCartUI();
+    }
+
+    function removeFromCart(uid) {
+      cart = cart.filter(x => x.uid !== uid);
+      updateCartUI();
+    }
+
+    // إلغاء الخصم فوراً عند تعديل النص حتى يضغط المستخدم "تطبيق" من جديد
+    function handlePromoInputChange() {
+      appliedPromo = null;
+      const feedback = document.getElementById('promo-feedback');
+      const val = document.getElementById('promo-input').value.trim();
+      feedback.textContent = val ? 'اضغط زر «تطبيق» لتفعيل الكود.' : '';
+      feedback.className = 'text-xs mt-2 text-amber-300 min-h-[1rem]';
+      updateCartUI();
+    }
+
+    function applyPromoCode() {
+      const code = document.getElementById('promo-input').value.trim().toUpperCase();
+      const feedback = document.getElementById('promo-feedback');
+      if (!code || !PROMO_CODES[code]) {
+        appliedPromo = null;
+        feedback.textContent = '❌ الكود غير صحيح أو غير متوفر.';
+        feedback.className = 'text-xs mt-2 text-rose-400 font-bold min-h-[1rem]';
+      } else {
+        appliedPromo = { code, ...PROMO_CODES[code] };
+        feedback.textContent = `✅ تم تطبيق الكود (${code}): ${appliedPromo.desc}`;
+        feedback.className = 'text-xs mt-2 text-emerald-400 font-bold min-h-[1rem]';
+      }
+      updateCartUI();
+    }
+
+    function calculateTotals() {
+      const rawStoreTotal = cart.reduce((sum, item) => sum + item.price, 0);
+      let discountAmount = 0;
+      if (appliedPromo && appliedPromo.type === 'percent') {
+        discountAmount = Math.round(rawStoreTotal * (appliedPromo.value / 100));
+      }
+      const finalStoreTotal = Math.max(0, rawStoreTotal - discountAmount);
+      const offerTotal = getEnteredFruits().reduce((sum, item) => sum + item.value, 0);
+      const diff = offerTotal - finalStoreTotal;
+      return { rawStoreTotal, discountAmount, finalStoreTotal, offerTotal, diff };
+    }
+
+    // في دالة updateCartUI: تحديث عداد السلة العلوي والعداد الدائري العائم على اليسار
+    function updateCartUI() {
+      document.getElementById('cart-count-badge').textContent = cart.length;
+      const floatingBadge = document.getElementById('floating-cart-badge');
+      if (floatingBadge) {
+        floatingBadge.textContent = cart.length;
+      }
+      const list = document.getElementById('cart-items-list');
+
+      if (cart.length === 0) {
+        list.innerHTML = '<div class="p-4 rounded-2xl bg-gray-900/70 border border-gray-800 text-gray-400 text-center text-sm">السلة فارغة حالياً — اختر حساباً أو خدمة من الأعلى.</div>';
+      } else {
+        list.innerHTML = cart.map(item => `
+          <div class="p-3.5 rounded-2xl bg-gray-900/80 border border-gray-700 flex items-center justify-between gap-3">
+            <div>
+              <span class="font-bold text-white">${item.name}</span>
+              <span class="text-xs px-2 py-0.5 mr-2 rounded-full ${item.type === 'service' ? 'bg-emerald-600/30 text-emerald-200' : 'bg-purple-600/30 text-purple-200'}">
+                ${item.type === 'service' ? 'خدمة' : 'حساب'}
+              </span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-black text-amber-300">${formatPoints(item.price)}</span>
+              <button type="button" onclick="removeFromCart(${item.uid})" class="text-rose-400 hover:text-rose-300 text-sm font-bold">حذف</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // إظهار حقل كلمة المرور فقط عند وجود خدمة في السلة
+      const hasService = cart.some(item => item.type === 'service');
+      document.getElementById('password-field-wrapper').classList.toggle('hidden', !hasService);
+
+      const { rawStoreTotal, discountAmount, finalStoreTotal, offerTotal, diff } = calculateTotals();
+      document.getElementById('total-offer-display').textContent = formatPoints(offerTotal);
+      document.getElementById('total-store-display').textContent = formatPoints(finalStoreTotal);
+
+      const discountNote = document.getElementById('discount-note-display');
+      if (appliedPromo && appliedPromo.type === 'percent' && discountAmount > 0) {
+        discountNote.textContent = `قبل الخصم: ${formatPoints(rawStoreTotal)} (خصم ${formatPoints(discountAmount)})`;
+        discountNote.classList.remove('hidden');
+      } else if (appliedPromo && appliedPromo.type === 'gift') {
+        discountNote.textContent = `🎁 هدية مرفقة بكود ${appliedPromo.code}`;
+        discountNote.classList.remove('hidden');
+      } else {
+        discountNote.classList.add('hidden');
+      }
+
+      const diffEl = document.getElementById('diff-status-display');
+      const submitBtn = document.getElementById('submit-order-btn');
+
+      if (cart.length === 0) {
+        diffEl.textContent = 'اختر طلباً أولاً';
+        diffEl.className = 'text-lg font-black text-gray-300';
+        submitBtn.disabled = true;
+      } else if (diff < 0) {
+        diffEl.textContent = `أقل / ناقص: ${formatPoints(Math.abs(diff))} ❌`;
+        diffEl.className = 'text-lg font-black text-rose-400';
+        submitBtn.disabled = true;
+      } else if (diff === 0) {
+        diffEl.textContent = 'نفس السعر تماماً ✅';
+        diffEl.className = 'text-lg font-black text-emerald-400';
+        submitBtn.disabled = false;
+      } else {
+        diffEl.textContent = `زيادة: +${formatPoints(diff)} ✅`;
+        diffEl.className = 'text-lg font-black text-emerald-400';
+        submitBtn.disabled = false;
+      }
+    }
+
+    function submitOrderToWhatsApp() {
+      const alertEl = document.getElementById('cart-alert-msg');
+      alertEl.textContent = '';
+
+      const username = document.getElementById('roblox-username').value.trim();
+      const password = document.getElementById('roblox-password').value.trim();
+      const hasService = cart.some(item => item.type === 'service');
+      const { rawStoreTotal, discountAmount, finalStoreTotal, offerTotal, diff } = calculateTotals();
+
+      if (cart.length === 0) {
+        alertEl.textContent = 'السلة فارغة! أضف حساباً أو خدمة أولاً.';
+        return;
+      }
+      if (diff < 0) {
+        alertEl.textContent = 'قيمة أغراضك أقل من سعر الطلب بعد الخصم! لا يمكن الإرسال.';
+        return;
+      }
+      if (!username) {
+        alertEl.textContent = 'الرجاء إدخال اسم المستخدم في روبلوكس.';
+        return;
+      }
+      if (hasService && !password) {
+        alertEl.textContent = 'الرجاء إدخال كلمة مرور الحساب لتنفيذ الخدمة.';
+        return;
+      }
+
+      const itemsText = cart.map((it, i) => `${i + 1}. ${it.name} (${formatPoints(it.price)})`).join('\n');
+      const offerItems = getEnteredFruits();
+      const offerText = offerItems.length
+        ? offerItems.map((it, i) => `${i + 1}. ${it.name} (${formatPoints(it.value)})`).join('\n')
+        : 'لا يوجد';
+      const promoLine = appliedPromo ? `\nكود مطبق: ${appliedPromo.code} (${appliedPromo.desc})` : '';
+      const passLine = hasService ? `\nكلمة المرور للخدمة: ${password}` : '';
+
+      const msg = [
+        'مرحباً متجر عبدالله بروفيسور AB7',
+        '',
+        'الطلبات المطلوبة:',
+        itemsText,
+        '',
+        'أغراض العميل:',
+        offerText,
+        '',
+        `مجموع أغراض العميل: ${formatPoints(offerTotal)}`,
+        `سعر المتجر قبل الخصم: ${formatPoints(rawStoreTotal)}`,
+        `الخصم: ${formatPoints(discountAmount)}`,
+        `السعر النهائي بعد الخصم: ${formatPoints(finalStoreTotal)}`,
+        `الفرق: ${diff === 0 ? 'نفس السعر' : '+' + formatPoints(diff)}${promoLine}`,
+        '',
+        `يوزر روبلوكس: ${username}${passLine}`
+      ].join('\n');
+
+      openOriginalWhatsApp(msg);
+    }
+
+    function sendSupportWhatsApp() {
+      const alertEl = document.getElementById('support-alert-msg');
+      alertEl.textContent = '';
+
+      const type = document.getElementById('support-type').value;
+      const name = document.getElementById('support-name').value.trim() || 'غير مذكور';
+      const message = document.getElementById('support-message').value.trim();
+
+      if (!message) {
+        alertEl.textContent = 'الرجاء كتابة رسالتك أولاً قبل الإرسال.';
+        return;
+      }
+
+      const text = `رسالة (${type}) من متجر عبدالله بروفيسور AB7\nالاسم: ${name}\nالرسالة:\n${message}`;
+      openOriginalWhatsApp(text);
+      document.getElementById('support-message').value = '';
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      createAmbientLights();
+      renderCatalog();
+      renderFruitSlots();
+      updateCartUI();
+      playOpeningCelebration();
+    });
+  </script>
 </body>
 </html>
+```
