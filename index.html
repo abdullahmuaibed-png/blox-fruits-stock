@@ -36,6 +36,7 @@ h1,h2{background:linear-gradient(90deg,#f472b6,#facc15,#4ade80,#38bdf8);-webkit-
 <div class="card"><div class="row"><div><h1>متجر عبدالله بروفيسور Ab7</h1><p>حسابات وخدمات Blox Fruits بأفضل الأسعار</p></div><div class="logo">Ab7</div></div>
 <div class="row"><button onclick="pop.hidden=false;party()" style="background:#3a2c1c;color:#facc15">🎉 إعادة الافتتاح</button><button onclick="cart_.scrollIntoView()">🛒 السلة <span class="n">0</span></button></div></div>
 <div class="nav"><a href="#acc">🎮 الحسابات (6)</a><a href="#srv">⚔️ الخدمات (15)</a><a href="#cart_">🛒 السلة وحساب الفرق</a><a href="#prices">💰 القيم</a><a href="#msg">💬 الشكاوى والاقتراحات</a></div>
+<select id="so" onchange="sortAll()"><option value="">↕️ الترتيب العادي</option><option value="lo">من الأقل سعراً إلى الأكثر</option><option value="hi">من الأكثر سعراً إلى الأقل</option><option value="rt">⭐ الأعلى تقييماً</option></select>
 <h2 id="acc">🎮 الحسابات المتوفرة</h2><div id="A"></div>
 <h2 id="srv">⚔️ الخدمات المتوفرة</h2><div id="S"></div>
 <h2 id="prices">💰 قائمة القيم</h2><div id="PL"></div><div class="card" id="cart_"><h2 style="margin:0">🛒 سلة الطلب وحاسبة التقييم</h2><h3>الطلبات المختارة</h3><div id="C"></div>
@@ -58,7 +59,7 @@ let used=null,spent=[];
 try{spent=JSON.parse(localStorage.getItem('spentCodes'))||[]}catch(e){}
 const all=[...acc,...srv],cart=new Set();
 const wa=(n,t)=>'https://wa.me/'+n+'?text='+encodeURIComponent(t);
-all.forEach((x,i)=>{const s=i>=acc.length;(s?S:A).insertAdjacentHTML('beforeend',`<div class="card ${s?'s':''}"><div class="row"><span class="tag">${x[0]}</span><span class="price" dir="ltr">${x[1]}M</span></div><h3>${x[2]}</h3><p>${x[3]}</p><button class="w ${s?'g':''}" onclick="add(${i})">${s?'إضافة الخدمة':'إضافة'} للسلة +</button></div>`)});
+all.forEach((x,i)=>{const s=i>=acc.length;(s?S:A).insertAdjacentHTML('beforeend',`<div class="card ${s?'s':''}"><div class="row"><span class="tag">${x[0]}</span><span class="price" dir="ltr">${x[1]}M</span></div><h3>${x[2]}</h3><p>${x[3]}</p>${!s&&x[2]!=='حساب لفل 1500'?'<button class="w" disabled style="background:#4b4f6b;cursor:not-allowed">❌ نفذت الكمية</button>':`<button class="w ${s?'g':''}" onclick="add(${i})">${s?'إضافة الخدمة':'إضافة'} للسلة +</button>`}</div>`)});
 for(let k=1;k<=4;k++)O.insertAdjacentHTML('beforeend',`<div class="card"><b>خانة ${k}</b><select onchange="fill(this)"><option value="">-- اختر النوع --</option>${Object.keys(items).map(t=>`<option>${t}</option>`).join('')}</select><select class="v" onchange="calc()"><option value="0">-- اختر النوع أولاً --</option></select></div>`);
 function fill(e){e.nextElementSibling.innerHTML='<option value="0">-- اختر العنصر --</option>'+Object.entries(items[e.value]||{}).map(([n,v])=>`<option value="${v}">${n} (${fmt(v)})</option>`).join('');calc()}
 function add(i){cart.add(i);calc()}function del(i){cart.delete(i);calc()}
@@ -87,5 +88,20 @@ const S_=['⭐','✨','🎈','🎉','💎','🔷','💜','🎊'];
 for(let i=0;i<22;i++)document.body.insertAdjacentHTML('beforeend',`<i class="sh" style="left:${Math.random()*92}%;font-size:${14+Math.random()*18}px;animation-duration:${9+Math.random()*10}s;animation-delay:-${Math.random()*18}s">${S_[i%8]}</i>`);
 setInterval(()=>{if(document.hidden)return;const x=Math.random()*innerWidth,y=80+Math.random()*innerHeight*.5,c=L[Math.random()*6|0];for(let i=0;i<18;i++){const e=document.createElement('i'),a=i/18*6.283;e.className='cf';e.style.cssText=`left:${x}px;top:${y}px;width:6px;height:6px;border-radius:50%;background:${c};box-shadow:0 0 8px ${c}`;document.body.append(e);e.animate([{transform:'none'},{transform:`translate(${Math.cos(a)*80}px,${Math.sin(a)*80}px)`,opacity:0}],{duration:1100,easing:'ease-out',fill:'forwards'}).onfinish=()=>e.remove()}},2000);
 party();
+// حتى تكون التقييمات مشتركة بين كل الناس: الصق رابط قاعدة Firebase هنا
+const DB='https://ab7store-727d9-default-rtdb.firebaseio.com';
+let R={},me='';
+try{me=localStorage.getItem('rid')||'';R=DB?{}:JSON.parse(localStorage.getItem('ratings'))||{}}catch(e){}
+if(!me){me='u'+Math.random().toString(36).slice(2,11);try{localStorage.setItem('rid',me)}catch(e){}}
+const cards=[...document.querySelectorAll('#A>.card,#S>.card')];
+cards.forEach((c,i)=>{c.dataset.i=i;c.insertAdjacentHTML('beforeend','<div class="st" dir="ltr" style="text-align:center;margin-top:8px">'+[1,2,3,4,5].map(n=>`<span onclick="rate(${i},${n})" style="font-size:26px;cursor:pointer;color:#facc15;padding:0 2px">☆</span>`).join('')+'<div class="sm" dir="rtl" style="font-size:13px;color:#a9abc4"></div></div>')});
+function stat(i){const v=Object.values(R['i'+i]||{});return [v.length?v.reduce((a,b)=>a+b,0)/v.length:0,v.length]}
+function paint(){cards.forEach(c=>{const [a,n]=stat(c.dataset.i);c.querySelectorAll('.st span').forEach((e,k)=>e.textContent=k<Math.round(a)?'★':'☆');c.querySelector('.sm').textContent=n?a.toFixed(1)+' من 5 ('+n+' تقييم)':'لا يوجد تقييم بعد'})}
+function rate(i,n){(R['i'+i]=R['i'+i]||{})[me]=n;paint();
+if(DB)fetch(`${DB}/r/i${i}/${me}.json`,{method:'PUT',body:n}).catch(()=>{});else try{localStorage.setItem('ratings',JSON.stringify(R))}catch(e){}}
+function sortAll(){const m=so.value,p=c=>all[c.dataset.i][1];
+for(const box of [A,S])[...box.children].sort((a,b)=>m==='lo'?p(a)-p(b):m==='hi'?p(b)-p(a):m==='rt'?stat(b.dataset.i)[0]-stat(a.dataset.i)[0]||stat(b.dataset.i)[1]-stat(a.dataset.i)[1]:a.dataset.i-b.dataset.i).forEach(c=>box.append(c))}
+paint();
+if(DB)fetch(DB+'/r.json').then(r=>r.json()).then(d=>{R=d||{};paint();sortAll()}).catch(()=>{});
 calc()
 </script></body></html>
