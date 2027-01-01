@@ -61,22 +61,26 @@ let used=null,spent=[];
 try{spent=JSON.parse(localStorage.getItem('spentCodes'))||[]}catch(e){}
 const all=[...acc,...srv],cart=new Set();
 const wa=(n,t)=>'https://wa.me/'+n+'?text='+encodeURIComponent(t);
-all.forEach((x,i)=>{const s=i>=acc.length;(s?S:A).insertAdjacentHTML('beforeend',`<div class="card ${s?'s':''}"><div class="row"><span class="tag">${x[0]}</span><span class="price" dir="ltr">${x[1]}M</span></div><h3>${x[2]}</h3><p>${x[3]}</p>${!s&&x[2]!=='حساب لفل 1500'?'<button class="w" disabled style="background:#4b4f6b;cursor:not-allowed">❌ نفذت الكمية</button>':`<button class="w ${s?'g':''}" onclick="add(${i})">${s?'إضافة الخدمة':'إضافة'} للسلة +</button>`}</div>`)});
+all.forEach((x,i)=>{const s=i>=acc.length;(s?S:A).insertAdjacentHTML('beforeend',`<div class="card ${s?'s':''}"><div class="row"><span class="tag">${x[0]}</span><span class="price" dir="ltr">${x[1]}M</span></div><h3>${x[2]}</h3><p>${x[3]}</p>${s?`<label>العدد (1 - 100)<input type="number" inputmode="numeric" min="1" max="100" value="1" onchange="setQ(${i},this)"></label>`:''}${!s&&x[2]!=='حساب لفل 1500'?'<button class="w" disabled style="background:#4b4f6b;cursor:not-allowed">❌ نفذت الكمية</button>':`<button class="w ${s?'g':''}" onclick="add(${i})">${s?'إضافة الخدمة':'إضافة'} للسلة +</button>`}</div>`)});
 for(let k=1;k<=4;k++)O.insertAdjacentHTML('beforeend',`<div class="card"><b>خانة ${k}</b><select onchange="fill(this)"><option value="">-- اختر النوع --</option>${Object.keys(items).map(t=>`<option>${t}</option>`).join('')}</select><select class="v" onchange="calc()"><option value="0">-- اختر النوع أولاً --</option></select></div>`);
 function fill(e){e.nextElementSibling.innerHTML='<option value="0">-- اختر العنصر --</option>'+Object.entries(items[e.value]||{}).map(([n,v])=>`<option value="${v}">${n} (${fmt(v)})</option>`).join('');calc()}
 function add(i){cart.add(i);calc()}function del(i){cart.delete(i);calc()}
-function sum(){return [...cart].reduce((a,i)=>a+all[i][1],0)}
+const qty={};
+function q(i){return qty[i]||1}
+function setQ(i,e){qty[i]=Math.min(100,Math.max(1,Math.floor(+e.value)||1));e.value=qty[i];calc()}
+function names(i){return all[i][2]+(q(i)>1?' ×'+q(i):'')}
+function sum(){return [...cart].reduce((a,i)=>a+all[i][1]*q(i),0)}
 function total(){const c=used&&codes[used],t=sum();if(!c)return t;if(c.free)return t<=c.free?0:t;return Math.round(t*(1-(c.off||0)/100))}
 function note(){const c=used&&codes[used];if(!c)return '';if(c.off)return '✅ تم خصم '+c.off+'%';if(c.gift)return '🎁 تم تفعيل الهدية المجانية';return cart.size&&sum()<=c.free?'✅ طلبك مجاني':'الكود يشتغل لطلب قيمته '+c.free+'M أو أقل'}
 function offered(){return [...document.querySelectorAll('.v')].reduce((a,s)=>a+ +s.value,0)}
-function calc(){const t=total(),h=offered();C.innerHTML=cart.size?[...cart].map(i=>`<div class="row" style="margin:6px 0"><span>${all[i][2]}</span><button onclick="del(${i})">✕</button></div>`).join(''):'<p>السلة فارغة — اختر حساباً أو خدمة.</p>';
+function calc(){const t=total(),h=offered();C.innerHTML=cart.size?[...cart].map(i=>`<div class="row" style="margin:6px 0"><span>${names(i)}</span><button onclick="del(${i})">✕</button></div>`).join(''):'<p>السلة فارغة — اختر حساباً أو خدمة.</p>';
 document.querySelectorAll('.n').forEach(e=>e.textContent=cart.size);have.textContent=h+'M';need.textContent=t+'M';
 cm.textContent=note();
 diff.textContent=!cart.size?'اختر طلباً أولاً':h>=t?'✅ عرضك كافي':'ناقصك '+(t-h)+'M'}
 function apply(){const k=code.value.trim().toLowerCase();used=codes[k]&&!spent.includes(k)?k:null;calc();if(k&&!used)cm.textContent=spent.includes(k)?'هذا الكود استخدمته من قبل':'الكود غير صحيح'}
 function order(ev){if(!ok.checked){ev.preventDefault();ol.removeAttribute('href');agree.style.outline='3px solid #facc15';err.innerHTML='<b style="color:#facc15">⚠️ اقرأ الشرط وحط صح ✅ في المربع، وبعدها اضغط إرسال</b>';agree.scrollIntoView({block:'center'});return}const u=user.value.trim();if(!cart.size||!u){ev.preventDefault();ol.removeAttribute('href');err.textContent='أضف طلباً للسلة واكتب اسم المستخدم';return}
 const o=[...document.querySelectorAll('.v')].filter(s=>+s.value).map(s=>s.selectedOptions[0].text);
-err.textContent='';ol.href=wa('966556841744','طلب جديد\nالمستخدم: '+u+'\nالطلبات: '+[...cart].map(i=>all[i][2]).join('، ')+'\nعرضي: '+o.join('، ')+'\nالسعر: '+total()+'M'+(used?'\nالكود: '+used+' — '+note():''));
+err.textContent='';ol.href=wa('966556841744','طلب جديد\nالمستخدم: '+u+'\nالطلبات: '+[...cart].map(names).join('، ')+'\nعرضي: '+o.join('، ')+'\nالسعر: '+total()+'M'+(used?'\nالكود: '+used+' — '+note():''));
 if(used&&(!codes[used].free||sum()<=codes[used].free)){spent.push(used);try{localStorage.setItem('spentCodes',JSON.stringify(spent))}catch(e){}used=null;code.value='';setTimeout(calc)}}
 for(let i=0;i<25;i++)document.body.insertAdjacentHTML('beforeend',`<i class="dot" style="left:${Math.random()*96}%;top:${Math.random()*100}%;background:hsl(${Math.random()*360},80%,60%)"></i>`);
 for(const [t,d] of Object.entries(items))PL.insertAdjacentHTML('beforeend',`<details class="card"><summary><b>${t} (${Object.keys(d).length})</b></summary>${Object.entries(d).map(([n,v])=>`<div class="row" style="margin-top:8px"><span>${n}</span><b dir="ltr" style="color:#facc15">${fmt(v)}</b></div>`).join('')}</details>`);
