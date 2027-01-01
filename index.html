@@ -36,6 +36,7 @@ h1,h2{background:linear-gradient(90deg,#f472b6,#facc15,#4ade80,#38bdf8);-webkit-
 <div class="card"><div class="row"><div><h1>متجر عبدالله بروفيسور Ab7</h1><p>حسابات وخدمات Blox Fruits بأفضل الأسعار</p></div><div class="logo">Ab7</div></div>
 <div class="row"><button onclick="pop.hidden=false;party()" style="background:#3a2c1c;color:#facc15">🎉 إعادة الافتتاح</button><button onclick="cart_.scrollIntoView()">🛒 السلة <span class="n">0</span></button></div></div>
 <div class="nav"><a href="#acc">🎮 الحسابات (6)</a><a href="#srv">⚔️ الخدمات (15)</a><a href="#cart_">🛒 السلة وحساب الفرق</a><a href="#prices">💰 القيم</a><a href="#msg">💬 الشكاوى والاقتراحات</a></div>
+<div class="card"><h3 style="margin:0">💜 اكتب رأيك في المتجر</h3><input id="cn" maxlength="20" placeholder="اسمك"><input id="ct" maxlength="120" placeholder="تعليقك، مثلاً: موثوق 👍"><button class="w" onclick="sendC()">نشر التعليق</button><p id="cs"></p></div>
 <select id="so" onchange="sortAll()"><option value="">↕️ الترتيب العادي</option><option value="lo">من الأقل سعراً إلى الأكثر</option><option value="hi">من الأكثر سعراً إلى الأقل</option><option value="rt">⭐ الأعلى تقييماً</option></select>
 <h2 id="acc">🎮 الحسابات المتوفرة</h2><div id="A"></div>
 <h2 id="srv">⚔️ الخدمات المتوفرة</h2><div id="S"></div>
@@ -47,6 +48,7 @@ h1,h2{background:linear-gradient(90deg,#f472b6,#facc15,#4ade80,#38bdf8);-webkit-
 <div class="card">الفرق وحالة الطلب<div class="price" id="diff">اختر طلباً أولاً</div></div>
 <input id="user" placeholder="اسم المستخدم في روبلوكس *"><label id="agree" style="border-radius:12px;padding:8px;display:flex;gap:10px;align-items:start;margin:12px 0;cursor:pointer"><input type="checkbox" id="ok" style="width:24px;height:24px;flex:none;margin:2px 0" onchange="agree.style.outline='';err.textContent=''"><span>أوافق إني أسلّم الفواكه والأغراض المطلوبة <b>أولاً</b>، وبعدها ينفذ المتجر طلبي (حساب أو خدمة).</span></label><a id="ol" target="_blank" rel="noopener" onclick="order(event)"><button id="sb" class="w g">إرسال الطلب عبر واتساب 📱</button></a><p id="err"></p></div>
 <div class="card" id="msg"><h2 style="margin:0">💬 الشكاوى والاقتراحات</h2><select id="mt"><option>شكوى</option><option>اقتراح</option><option>استفسار</option></select><input id="mn" placeholder="اسمك (اختياري)"><textarea id="mx" rows="4" placeholder="اكتب رسالتك هنا..."></textarea><a id="ml" target="_blank" rel="noopener"><button class="w g" onclick="ml.href=wa('966556841744',mt.value+' - '+mn.value+'\n'+mx.value)">إرسال إلى واتساب</button></a></div>
+<h2 id="com">🗨️ آراء الزبائن</h2><div id="CL"></div>
 </main><button class="fab" onclick="cart_.scrollIntoView()">🛒<span class="n">0</span></button>
 <script>
 const fmt=v=>v>=1000?v/1000+'B':v>=1?v+'M':+(v*1000).toFixed(1)+'K';
@@ -103,5 +105,16 @@ function sortAll(){const m=so.value,p=c=>all[c.dataset.i][1];
 for(const box of [A,S])[...box.children].sort((a,b)=>m==='lo'?p(a)-p(b):m==='hi'?p(b)-p(a):m==='rt'?stat(b.dataset.i)[0]-stat(a.dataset.i)[0]||stat(b.dataset.i)[1]-stat(a.dataset.i)[1]:a.dataset.i-b.dataset.i).forEach(c=>box.append(c))}
 paint();
 if(DB)fetch(DB+'/r.json').then(r=>r.json()).then(d=>{R=d||{};paint();sortAll()}).catch(()=>{});
+let CM=[];
+function showC(){CL.textContent='';if(!CM.length){CL.textContent='لا توجد تعليقات بعد';return}
+for(const c of [...CM].reverse()){const d=document.createElement('div');d.className='card';const b=document.createElement('b'),p=document.createElement('p');b.textContent='👤 '+c.n;p.textContent=c.t;d.append(b,p);CL.append(d)}}
+async function sendC(){const n=cn.value.trim(),t=ct.value.trim();if(!n||!t){cs.textContent='اكتب اسمك وتعليقك';return}
+if(/[0-9٠-٩]{7,}|https?:/.test(n+t)){cs.textContent='ممنوع الأرقام الطويلة والروابط';return}
+const c={n,t};
+try{if(DB){const r=await fetch(DB+'/c.json',{method:'POST',body:JSON.stringify(c)});if(!r.ok)throw 0}
+CM.push(c);if(!DB)localStorage.setItem('comments',JSON.stringify(CM));showC();ct.value='';cs.textContent='✅ انتشر تعليقك، تلقاه آخر الصفحة'}catch(e){cs.textContent='ما انتشر التعليق، حاول مرة ثانية'}}
+try{if(!DB)CM=JSON.parse(localStorage.getItem('comments'))||[]}catch(e){}
+showC();
+if(DB)fetch(DB+'/c.json').then(r=>r.ok?r.json():null).then(d=>{if(d){CM=Object.values(d);showC()}}).catch(()=>{});
 calc()
 </script></body></html>
